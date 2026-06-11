@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Architecture Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .back-btn {
+            background: rgba(0, 212, 255, 0.1);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: #00d4ff;
+        }
+
+        .title h1 {
+            color: #00d4ff;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .title p {
+            color: #b0b0b0;
+            font-size: 1em;
+        }
+
+        .scenario-banner {
+            background: rgba(15, 15, 25, 0.95);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .scenario-banner h2 {
+            color: #00d4ff;
+            font-size: 1.8em;
+            margin-bottom: 12px;
+        }
+
+        .scenario-banner p {
+            color: #b0b0b0;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .required-services {
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .required-label {
+            color: #00d4ff;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .required-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .required-tag {
+            background: rgba(0, 212, 255, 0.15);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .services-panel {
+            background: rgba(15, 15, 25, 0.95);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            max-height: 600px;
+            overflow-y: auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .services-panel h3 {
+            color: #00d4ff;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .services-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .service-card {
+            padding: 15px;
+            background: rgba(50, 70, 120, 0.3);
+            border: 2px solid rgba(0, 212, 255, 0.15);
+            border-radius: 10px;
+            cursor: grab;
+            transition: all 0.3s ease;
+            user-select: none;
+            text-align: center;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .service-card:hover {
+            border-color: rgba(0, 212, 255, 0.4);
+            background: rgba(0, 100, 150, 0.2);
+            transform: scale(1.05);
+        }
+
+        .service-card:active {
+            cursor: grabbing;
+        }
+
+        .service-card.dragging {
+            opacity: 0.6;
+            background: rgba(0, 212, 255, 0.25);
+            border-color: #00d4ff;
+        }
+
+        .service-icon {
+            font-size: 1.8em;
+            margin-bottom: 8px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .service-name {
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .service-type {
+            font-size: 0.75em;
+            color: #909090;
+            margin-top: 3px;
+        }
+
+        .builder-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .canvas-wrapper {
+            background: rgba(15, 15, 25, 0.95);
+            border: 2px dashed rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            flex: 1;
+            min-height: 500px;
+            position: relative;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .canvas-wrapper.drag-over {
+            border-color: #00d4ff;
+            background: rgba(0, 100, 150, 0.15);
+            box-shadow: inset 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .canvas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-content: flex-start;
+            height: 100%;
+        }
+
+        .canvas-empty {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #606060;
+            pointer-events: none;
+        }
+
+        .canvas-empty .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .canvas-empty p {
+            font-size: 1.1em;
+        }
+
+        .built-service {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(0, 150, 200, 0.1) 100%);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            text-align: center;
+            min-width: 140px;
+            position: relative;
+            animation: fadeIn 0.3s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .built-service:hover {
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .built-service .icon {
+            font-size: 2.5em;
+            margin-bottom: 8px;
+        }
+
+        .built-service .name {
+            color: #00d4ff;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255, 0, 80, 0.2);
+            border: 1px solid rgba(255, 0, 80, 0.4);
+            color: #ff0050;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            opacity: 0;
+        }
+
+        .built-service:hover .remove-btn {
+            opacity: 1;
+        }
+
+        .remove-btn:hover {
+            background: rgba(255, 0, 80, 0.4);
+            transform: scale(1.1);
+        }
+
+        .action-panel {
+            background: rgba(15, 15, 25, 0.95);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(0, 100, 150, 0.2);
+            color: #00d4ff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        button:hover {
+            border-color: #00d4ff;
+            background: rgba(0, 150, 200, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .validation-result {
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .validation-result.success {
+            background: rgba(76, 175, 80, 0.15);
+            border-color: #4caf50;
+            color: #4caf50;
+        }
+
+        .validation-result.error {
+            background: rgba(255, 0, 80, 0.15);
+            border-color: #ff0050;
+            color: #ff0050;
+        }
+
+        .validation-result.show {
+            display: block;
+        }
+
+        .explanation {
+            margin-top: 12px;
+            font-size: 0.95em;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .flowchart-container {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 50, 80, 0.2);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .flowchart-container.show {
+            display: block;
+        }
+
+        .flowchart-title {
+            color: #00d4ff;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .flowchart-svg {
+            width: 100%;
+            height: auto;
+            background: rgba(15, 15, 25, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .services-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .services-panel::-webkit-scrollbar-track {
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .services-panel::-webkit-scrollbar-thumb {
+            background: rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .services-panel {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-bar">
+            <a href="/" class="back-btn">← Back to Scenarios</a>
+            <div class="title">
+                <h1>🏗️ Build Your Architecture</h1>
+                <p>Drag services to create your solution</p>
+            </div>
+        </div>
+
+        <div class="scenario-banner" id="scenarioBanner">
+            <h2>Loading...</h2>
+            <p>Please wait</p>
+        </div>
+
+        <div class="main-content">
+            <div class="services-panel">
+                <h3>🔧 Services</h3>
+                <div class="services-list" id="servicesList"></div>
+            </div>
+
+            <div class="builder-panel">
+                <div class="canvas-wrapper" id="canvasWrapper" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                    <div class="canvas" id="canvas">
+                        <div class="canvas-empty" id="canvasEmpty">
+                            <div class="icon">⬇️</div>
+                            <p>Drag services here to build your architecture</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-panel">
+                    <div class="action-buttons">
+                        <button onclick="validateArchitecture()">✓ Validate Architecture</button>
+                        <button onclick="resetBuilder()">↻ Reset</button>
+                    </div>
+
+                    <div class="validation-result" id="validationResult">
+                        <div id="resultMessage"></div>
+                        <div class="explanation" id="resultExplanation"></div>
+                        <div class="flowchart-container" id="flowchartContainer">
+                            <div class="flowchart-title">📊 Architecture Flowchart</div>
+                            <svg class="flowchart-svg" id="flowchart" viewBox="0 0 800 600"></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedServices = [];
+        let currentScenario = null;
+        let allServices = {};
+        let draggedService = null;
+
+        // Service connections for flowchart
+        const serviceConnections = {
+            "s3": ["cloudfront", "lambda", "ec2"],
+            "cloudfront": ["s3"],
+            "ec2": ["rds", "s3", "elb", "lambda"],
+            "rds": ["ec2", "lambda"],
+            "lambda": ["s3", "rds", "dynamodb", "sns", "api-gateway"],
+            "dynamodb": ["lambda", "api-gateway"],
+            "elb": ["ec2"],
+            "api-gateway": ["lambda", "ec2"],
+            "sns": ["lambda", "sqs"],
+            "sqs": ["lambda"]
+        };
+
+        async function loadData() {
+            try {
+                const scenarioId = localStorage.getItem('selectedScenario');
+                if (!scenarioId) {
+                    window.location.href = '/';
+                    return;
+                }
+
+                // Load all services
+                const servicesRes = await fetch('/api/services');
+                allServices = await servicesRes.json();
+
+                // Load scenario details
+                const scenarioRes = await fetch(`/api/scenario/${scenarioId}`);
+                const data = await scenarioRes.json();
+                currentScenario = data.scenario;
+
+                renderScenarioBanner();
+                renderServices();
+                loadPreviousSolution();
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+            loadPreviousSolution();
+        }
+
+        function renderScenarioBanner() {
+            const banner = document.getElementById('scenarioBanner');
+
+            banner.innerHTML = `
+                <h3>${currentScenario.title}</h3>
+                <p>${currentScenario.description}</p>
+            `;
+        }
+
+        function renderServices() {
+            const list = document.getElementById('servicesList');
+            list.innerHTML = '';
+
+            Object.entries(allServices).forEach(([key, service]) => {
+                const card = document.createElement('div');
+                card.className = 'service-card';
+                card.draggable = true;
+                card.innerHTML = `
+                    <div class="service-icon">${service.icon}</div>
+                    <div class="service-name">${service.name}</div>
+                    <div class="service-type">${service.type}</div>
+                `;
+                
+                card.ondragstart = (e) => {
+                    draggedService = { key, ...service };
+                    card.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'copy';
+                };
+                
+                card.ondragend = () => {
+                    card.classList.remove('dragging');
+                };
+                
+                list.appendChild(card);
+            });
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            document.getElementById('canvasWrapper').classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            if (e.target.id === 'canvasWrapper') {
+                document.getElementById('canvasWrapper').classList.remove('drag-over');
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('canvasWrapper').classList.remove('drag-over');
+
+            if (!draggedService) return;
+
+            const key = draggedService.key;
+            
+            if (!selectedServices.includes(key)) {
+                selectedServices.push(key);
+                addServiceToCanvas(key);
+            }
+
+            draggedService = null;
+        }
+
+        function addServiceToCanvas(key) {
+            const service = allServices[key];
+            const canvas = document.getElementById('canvas');
+
+            if (canvas.querySelector('.canvas-empty')) {
+                canvas.querySelector('.canvas-empty').remove();
+            }
+
+            const serviceEl = document.createElement('div');
+            serviceEl.className = 'built-service';
+            serviceEl.id = `service-${key}`;
+            serviceEl.innerHTML = `
+                <div class="icon">${service.icon}</div>
+                <div class="name">${service.name}</div>
+                <div class="remove-btn" onclick="removeService('${key}')">×</div>
+            `;
+
+            canvas.appendChild(serviceEl);
+        }
+
+        function removeService(key) {
+            selectedServices = selectedServices.filter(s => s !== key);
+            const el = document.getElementById(`service-${key}`);
+            if (el) el.remove();
+
+            const canvas = document.getElementById('canvas');
+            if (selectedServices.length === 0) {
+                canvas.innerHTML = `
+                    <div class="canvas-empty" id="canvasEmpty">
+                        <div class="icon">⬇️</div>
+                        <p>Drag services here to build your architecture</p>
+                    </div>
+                `;
+            }
+        }
+
+        function generateFlowchart() {
+            const svg = document.getElementById('flowchart');
+            svg.innerHTML = '';
+
+            const services = selectedServices.map(key => ({
+                key,
+                name: allServices[key].name,
+                icon: allServices[key].icon
+            }));
+
+            const itemWidth = 140;
+            const itemHeight = 80;
+            const spacing = 180;
+            const startY = 50;
+
+            // Draw services
+            services.forEach((service, index) => {
+                const x = 100 + (index % 3) * spacing;
+                const y = startY + Math.floor(index / 3) * 200;
+
+                // Draw box
+                svg.innerHTML += `
+                    <rect x="${x}" y="${y}" width="${itemWidth}" height="${itemHeight}" 
+                          fill="rgba(0, 212, 255, 0.1)" stroke="rgba(0, 212, 255, 0.5)" 
+                          stroke-width="2" rx="8"/>
+                    <text x="${x + itemWidth/2}" y="${y + 30}" text-anchor="middle" 
+                          fill="#00d4ff" font-size="24">${service.icon}</text>
+                    <text x="${x + itemWidth/2}" y="${y + 60}" text-anchor="middle" 
+                          fill="#fff" font-size="12" font-weight="600">${service.name}</text>
+                `;
+            });
+
+            // Draw connections
+            services.forEach((service, fromIndex) => {
+                const fromConnections = serviceConnections[service.key] || [];
+                
+                fromConnections.forEach(connectedKey => {
+                    const toIndex = services.findIndex(s => s.key === connectedKey);
+                    if (toIndex > -1) {
+                        const fromX = 100 + (fromIndex % 3) * spacing + 70;
+                        const fromY = startY + Math.floor(fromIndex / 3) * 200 + 80;
+                        const toX = 100 + (toIndex % 3) * spacing + 70;
+                        const toY = startY + Math.floor(toIndex / 3) * 200;
+
+                        svg.innerHTML += `
+                            <path d="M ${fromX} ${fromY} L ${toX} ${toY}" 
+                                  stroke="rgba(0, 212, 255, 0.3)" stroke-width="2" 
+                                  fill="none" marker-end="url(#arrowhead)"/>
+                        `;
+                    }
+                });
+            });
+
+            // Add arrow marker
+            svg.innerHTML += `
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="10" 
+                            refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="rgba(0, 212, 255, 0.5)"/>
+                    </marker>
+                </defs>
+            ` + svg.innerHTML;
+        }
+
+        function validateArchitecture() {
+            if (selectedServices.length === 0) {
+                alert('Please add services to your architecture!');
+                return;
+            }
+
+            fetch('/api/validate-architecture', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    services: selectedServices,
+                    scenario_id: currentScenario.id
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                const resultDiv = document.getElementById('validationResult');
+                const messageDiv = document.getElementById('resultMessage');
+                const explanationDiv = document.getElementById('resultExplanation');
+                const flowchartDiv = document.getElementById('flowchartContainer');
+
+                if (data.valid) {
+                    resultDiv.classList.add('success');
+                    resultDiv.classList.remove('error');
+                    messageDiv.textContent = '✓ ' + data.message;
+                    flowchartDiv.classList.add('show');
+                    generateFlowchart();
+
+                    // Save to localStorage
+                    saveLabCompletion();
+                } else {
+                    resultDiv.classList.add('error');
+                    resultDiv.classList.remove('success');
+                    messageDiv.textContent = '✗ ' + data.message;
+                    flowchartDiv.classList.remove('show');
+                }
+
+                explanationDiv.textContent = data.explanation || '';
+                resultDiv.classList.add('show');
+            });
+        }
+
+        
+
+        function resetBuilder() {
+            selectedServices = [];
+            const canvas = document.getElementById('canvas');
+            canvas.innerHTML = `
+                <div class="canvas-empty" id="canvasEmpty">
+                    <div class="icon">⬇️</div>
+                    <p>Drag services here to build your architecture</p>
+                </div>
+            `;
+            document.getElementById('validationResult').classList.remove('show');
+        }
+
+        function saveLabCompletion() {
+            try {
+                let userProgress = JSON.parse(localStorage.getItem('userProgress')) || {
+                    completedLabs: [],
+                    totalAttempts: 0,
+                    username: 'Learner',
+                    labSolutions: {}
+                };
+
+                console.log('Before save:', userProgress);
+                console.log('Current scenario ID:', currentScenario.id);
+                console.log('Selected services:', selectedServices);
+
+                if (!userProgress.completedLabs.includes(currentScenario.id)) {
+                    userProgress.completedLabs.push(currentScenario.id);
+                }
+
+                // Save the solution for this specific lab
+                userProgress.labSolutions = userProgress.labSolutions || {};
+                userProgress.labSolutions[currentScenario.id] = selectedServices;
+                
+                userProgress.totalAttempts++;
+
+                localStorage.setItem('userProgress', JSON.stringify(userProgress));
+                
+                console.log('After save:', userProgress);
+                console.log('LocalStorage saved successfully!');
+                
+                alert('Lab completed! ✓ Check your profile to see progress!');
+            } catch (error) {
+                console.error('Error saving progress:', error);
+                alert('Error saving progress. Please try again.');
+            }
+        }
+
+        function loadUserProgress() {
+            const userProgress = JSON.parse(localStorage.getItem('userProgress')) || {
+                completedLabs: [],
+                totalAttempts: 0,
+                username: 'Learner'
+            };
+            return userProgress;
+        }
+
+        loadData();
+        function loadPreviousSolution() {
+            try {
+                const userProgress = JSON.parse(localStorage.getItem('userProgress')) || {};
+                const labSolutions = userProgress.labSolutions || {};
+                const labId = currentScenario.id;
+
+                if (labSolutions[labId]) {
+                    // Restore previously selected services
+                    selectedServices = labSolutions[labId];
+                    const canvas = document.getElementById('canvas');
+                    canvas.innerHTML = '';
+
+                    selectedServices.forEach(key => {
+                        addServiceToCanvas(key);
+                    });
+
+                    console.log('Loaded previous solution for Lab ' + labId + ':', selectedServices);
+                }
+            } catch (error) {
+                console.error('Error loading previous solution:', error);
+            }
+        }
+    </script>
+</body>
+</html>

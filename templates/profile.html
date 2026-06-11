@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Architecture Builder - Profile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInFromRight {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInFromLeft {
+            from { opacity: 0; transform: translateX(-100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 30px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .back-btn {
+            background: rgba(0, 212, 255, 0.1);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: #00d4ff;
+        }
+
+        .header h1 {
+            color: #00d4ff;
+            font-size: 2em;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            color: #b0b0b0;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            position: relative;
+        }
+
+        .nav-tab:hover {
+            color: #00d4ff;
+        }
+
+        .nav-tab.active {
+            color: #00d4ff;
+            border-bottom-color: #00d4ff;
+        }
+
+        .content-wrapper {
+            position: relative;
+            min-height: 600px;
+            overflow: hidden;
+        }
+
+        .content-panel {
+            display: none;
+            animation: slideInFromRight 0.5s ease-out;
+            position: absolute;
+            width: 100%;
+        }
+
+        .content-panel.active {
+            display: block;
+            position: relative;
+        }
+
+        .content-panel.slide-left {
+            animation: slideInFromLeft 0.5s ease-out;
+        }
+
+        /* Profile Panel */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .profile-card {
+            background: rgba(15, 15, 25, 0.95);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 15px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .profile-name {
+            color: #fff;
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .profile-rank {
+            color: #00d4ff;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .stat-label {
+            color: #b0b0b0;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            color: #00d4ff;
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .stat-subtext {
+            color: #808080;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .progress-bar {
+            background: rgba(0, 212, 255, 0.1);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #00d4ff, #0099cc);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 15px;
+            background: rgba(0, 212, 255, 0.1);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .action-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: #00d4ff;
+        }
+
+        /* Leaderboard Panel */
+        .leaderboard-list {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .leaderboard-item {
+            background: rgba(15, 15, 25, 0.95);
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-item:hover {
+            border-color: rgba(0, 212, 255, 0.5);
+            background: rgba(15, 15, 25, 0.98);
+            transform: translateX(5px);
+        }
+
+        .rank-badge {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #000;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.3em;
+            flex-shrink: 0;
+        }
+
+        .rank-badge.top1 {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+        }
+
+        .rank-badge.top2 {
+            background: linear-gradient(135deg, #C0C0C0, #808080);
+        }
+
+        .rank-badge.top3 {
+            background: linear-gradient(135deg, #CD7F32, #8B4513);
+        }
+
+        .leaderboard-info {
+            flex: 1;
+        }
+
+        .leaderboard-name {
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .leaderboard-stats {
+            color: #b0b0b0;
+            font-size: 0.9em;
+        }
+
+        .leaderboard-score {
+            text-align: right;
+        }
+
+        .score-value {
+            color: #00d4ff;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .score-label {
+            color: #808080;
+            font-size: 0.85em;
+            margin-top: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: flex-start;
+            }
+
+            .nav-tabs {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-btn">← Back Home</a>
+            <h1>👤 Profile & Leaderboard</h1>
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('profile')">Profile</button>
+                <button class="nav-tab" onclick="switchTab('leaderboard')">Leaderboard</button>
+            </div>
+        </div>
+
+        <div class="content-wrapper">
+            <!-- Profile Panel -->
+            <div class="content-panel active" id="profile">
+                <div class="profile-grid">
+                    <div class="profile-card">
+                        <div class="profile-avatar">👨‍💻</div>
+                        <div class="profile-name" id="username">User</div>
+                        <div class="profile-rank" id="userRank">Beginner</div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Labs Completed</div>
+                            <div class="stat-value" id="labsCompleted">0</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="labsProgress" style="width: 0%"></div>
+                            </div>
+                            <div class="stat-subtext">0 of 14 labs</div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-label">Accuracy</div>
+                            <div class="stat-value" id="accuracy">0%</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="accuracyProgress" style="width: 0%"></div>
+                            </div>
+                            <div class="stat-subtext">Based on validated architectures</div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-label">Total Attempts</div>
+                            <div class="stat-value" id="attempts">0</div>
+                            <div class="stat-subtext">Learning in progress...</div>
+                        </div>
+
+                        <div class="quick-actions">
+                            <button class="action-btn" onclick="window.location.href='/'">Start Lab</button>
+                            <button class="action-btn" onclick="resetStats()">Reset Stats</button>
+                        </div>
+                    </div>
+
+                    <div class="profile-card">
+                        <h2 style="color: #00d4ff; margin-bottom: 30px; font-size: 1.5em;">📊 Your Progress</h2>
+                        <div class="stat-item" style="border: none;">
+                            <div class="stat-label">Current Rank</div>
+                            <div class="stat-value" style="font-size: 3em; margin-bottom: 20px;">🥇</div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-label">Next Milestone</div>
+                            <div style="color: #b0b0b0; font-size: 1.1em; margin-bottom: 15px;">
+                                Complete 5 more labs to reach "Intermediate"
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="nextMilestone" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-label">Estimated Time</div>
+                            <div style="color: #b0b0b0;">
+                                Based on current progress: <span style="color: #00d4ff; font-weight: 600;" id="estimatedTime">0 hours</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-label">Best Score</div>
+                            <div class="stat-value" style="color: #4caf50;">100%</div>
+                            <div class="stat-subtext">Keep it up! 🎉</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard Panel -->
+            <div class="content-panel" id="leaderboard">
+                <div class="leaderboard-list" id="leaderboardList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'profile';
+
+        function loadProfile() {
+            try {
+                const userProgress = JSON.parse(localStorage.getItem('userProgress')) || {
+                    completedLabs: [],
+                    totalAttempts: 0,
+                    username: 'Learner'
+                };
+
+                const labsCompleted = userProgress.completedLabs.length;
+                const totalLabs = 34;
+                const accuracy = labsCompleted > 0 ? Math.round((labsCompleted / totalLabs) * 100) : 0;
+                const rank = labsCompleted === 0 ? 'Beginner' : 
+                             labsCompleted < 5 ? 'Novice' : 
+                             labsCompleted < 10 ? 'Intermediate' : 
+                             labsCompleted < 20 ? 'Advanced' : 'Expert';
+
+                document.getElementById('username').textContent = userProgress.username;
+                document.getElementById('userRank').textContent = rank;
+                document.getElementById('labsCompleted').textContent = labsCompleted;
+                document.getElementById('accuracy').textContent = accuracy + '%';
+                document.getElementById('attempts').textContent = userProgress.totalAttempts;
+
+                // Update progress bars
+                const labsProgress = (labsCompleted / totalLabs) * 100;
+                document.getElementById('labsProgress').style.width = labsProgress + '%';
+                document.getElementById('accuracyProgress').style.width = accuracy + '%';
+                document.getElementById('nextMilestone').style.width = Math.min(labsProgress, 100) + '%';
+
+                // Estimate time
+                const remainingLabs = totalLabs - labsCompleted;
+                const estimatedHours = remainingLabs * 0.5;
+                document.getElementById('estimatedTime').textContent = estimatedHours.toFixed(1) + ' hours';
+
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        async function loadLeaderboard() {
+            try {
+                const res = await fetch('/api/leaderboard');
+                const leaderboard = await res.json();
+
+                const list = document.getElementById('leaderboardList');
+                list.innerHTML = '';
+
+                leaderboard.forEach((user, index) => {
+                    const badgeClass = index === 0 ? 'top1' : index === 1 ? 'top2' : index === 2 ? 'top3' : '';
+                    const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '⭐';
+
+                    list.innerHTML += `
+                        <div class="leaderboard-item">
+                            <div class="rank-badge ${badgeClass}">${user.rank}</div>
+                            <div class="leaderboard-info">
+                                <div class="leaderboard-name">${medal} ${user.username}</div>
+                                <div class="leaderboard-stats">${user.labs_completed} labs completed</div>
+                            </div>
+                            <div class="leaderboard-score">
+                                <div class="score-value">${user.accuracy}%</div>
+                                <div class="score-label">accuracy</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+            }
+        }
+
+        function switchTab(tab) {
+            const profilePanel = document.getElementById('profile');
+            const leaderboardPanel = document.getElementById('leaderboard');
+            const tabs = document.querySelectorAll('.nav-tab');
+
+            if (tab === 'profile') {
+                profilePanel.classList.add('active');
+                leaderboardPanel.classList.remove('active');
+                profilePanel.classList.remove('slide-left');
+                tabs[0].classList.add('active');
+                tabs[1].classList.remove('active');
+            } else {
+                leaderboardPanel.classList.add('active', 'slide-left');
+                profilePanel.classList.remove('active');
+                tabs[1].classList.add('active');
+                tabs[0].classList.remove('active');
+            }
+            currentTab = tab;
+        }
+
+        function resetStats() {
+            if (confirm('Are you sure you want to reset all stats?')) {
+                localStorage.removeItem('selectedScenario');
+                alert('Stats reset! Your progress has been cleared.');
+                location.reload();
+            }
+        }
+
+        // Load data on page load
+        loadProfile();
+        loadLeaderboard();
+    </script>
+</body>
+</html>

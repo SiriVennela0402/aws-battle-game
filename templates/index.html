@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AWS Service Battle Arena 🎮</title>
+    <title>AWS Architecture Builder - Choose Your Scenario</title>
     <style>
         * {
             margin: 0;
@@ -11,331 +11,294 @@
             box-sizing: border-box;
         }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .game-container {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 700px;
-            width: 100%;
-            padding: 40px;
-            animation: slideIn 0.5s ease-out;
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
         }
 
-        .header {
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #0f0f1a 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            padding: 50px 30px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 80px;
+            animation: slideIn 0.8s ease-out;
         }
 
-        .header h1 {
-            color: #667eea;
-            font-size: 2.5em;
-            margin-bottom: 10px;
+        header h1 {
+            font-size: 3.5em;
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-weight: 700;
+            letter-spacing: 1px;
         }
 
-        .header p {
-            color: #666;
-            font-size: 1.1em;
-        }
-
-        .score-board {
-            display: flex;
-            justify-content: space-around;
-            margin-bottom: 30px;
-            padding: 20px;
-            background: #f5f5f5;
-            border-radius: 10px;
-        }
-
-        .score-item {
-            text-align: center;
-        }
-
-        .score-item h3 {
-            color: #667eea;
-            font-size: 2em;
-            margin-bottom: 5px;
-        }
-
-        .score-item p {
-            color: #888;
-            font-size: 0.9em;
-        }
-
-        .scenario {
-            background: #f9f9f9;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 25px;
-            border-left: 5px solid #667eea;
-        }
-
-        .scenario-text {
+        header p {
+            color: #b0b0b0;
             font-size: 1.2em;
-            color: #333;
-            font-weight: 500;
             margin-bottom: 10px;
         }
 
-        .difficulty {
-            color: #888;
-            font-size: 0.9em;
+        header .subtitle {
+            color: #808080;
+            font-size: 1em;
         }
 
-        .options {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 25px;
+        .scenarios-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            animation: fadeIn 0.8s ease-out;
         }
 
-        .option-btn {
-            flex: 1;
-            padding: 20px;
-            border: 2px solid #ddd;
-            border-radius: 10px;
-            background: white;
-            font-size: 1.1em;
-            font-weight: 600;
+        .scenario-card {
+            background: rgba(15, 15, 25, 0.95);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 15px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
             cursor: pointer;
             transition: all 0.3s ease;
-            color: #333;
+            animation: fadeIn 0.6s ease-out;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
         }
 
-        .option-btn:hover {
-            border-color: #667eea;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        .scenario-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00d4ff, transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
         }
 
-        .option-btn.selected {
-            background: #667eea;
-            color: white;
-            border-color: #667eea;
+        .scenario-card:hover {
+            border-color: rgba(0, 212, 255, 0.5);
+            background: rgba(15, 15, 25, 0.98);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(0, 212, 255, 0.15);
         }
 
-        .option-btn.correct {
-            background: #4caf50;
-            color: white;
-            border-color: #4caf50;
+        .scenario-card:hover::before {
+            opacity: 1;
         }
 
-        .option-btn.incorrect {
-            background: #f44336;
-            color: white;
-            border-color: #f44336;
+        .scenario-number {
+            color: #00d4ff;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
-        .explanation {
-            background: #e8f5e9;
-            padding: 15px;
-            border-radius: 10px;
+        .scenario-card h2 {
+            color: #fff;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .scenario-card p {
+            color: #b0b0b0;
+            font-size: 1em;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            flex-grow: 1;
+        }
+
+        .scenario-services {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
             margin-bottom: 20px;
-            border-left: 4px solid #4caf50;
-            color: #2e7d32;
-            display: none;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 212, 255, 0.1);
         }
 
-        .explanation.show {
-            display: block;
-            animation: slideIn 0.3s ease-out;
+        .service-tag {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 500;
         }
 
-        .button-group {
-            display: flex;
-            gap: 15px;
-        }
-
-        .next-btn {
-            flex: 1;
-            padding: 15px;
-            background: #667eea;
-            color: white;
-            border: none;
+        .cta-button {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2) 0%, rgba(0, 150, 200, 0.2) 100%);
+            border: 2px solid rgba(0, 212, 255, 0.4);
+            color: #00d4ff;
+            padding: 15px 30px;
             border-radius: 10px;
-            font-size: 1em;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
-            display: none;
+            font-size: 1em;
+            width: 100%;
+            font-family: inherit;
         }
 
-        .next-btn.show {
-            display: block;
-        }
-
-        .next-btn:hover {
-            background: #764ba2;
+        .cta-button:hover {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.3) 0%, rgba(0, 150, 200, 0.3) 100%);
+            border-color: #00d4ff;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
             transform: translateY(-2px);
         }
 
-        .reset-btn {
-            padding: 15px 30px;
-            background: #666;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 1em;
-            cursor: pointer;
-            transition: all 0.3s ease;
+        .cta-button:active {
+            transform: translateY(0);
         }
 
-        .reset-btn:hover {
-            background: #444;
-        }
-
-        .streak {
-            font-size: 1.2em;
-            color: #ff9800;
+        .difficulty-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 100, 150, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
             font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2em;
+            }
+
+            .scenarios-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .scenario-card {
+                padding: 30px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="game-container">
-        <div class="header">
-            <h1>⚔️ AWS Battle Arena</h1>
-            <p>Test your AWS knowledge!</p>
-        </div>
+    <div class="container">
+        <header>
+            <style>
+                .header-top {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 50px;
+                }
 
-        <div class="score-board">
-            <div class="score-item">
-                <h3 id="score">0</h3>
-                <p>Correct Answers</p>
+                .profile-link {
+                    background: rgba(0, 212, 255, 0.1);
+                    border: 2px solid rgba(0, 212, 255, 0.3);
+                    color: #00d4ff;
+                    padding: 12px 25px;
+                    border-radius: 8px;
+                    text-decoration: none;
+                    font-weight: 600;
+                    transition: all 0.3s ease;
+                }
+
+                .profile-link:hover {
+                    background: rgba(0, 212, 255, 0.2);
+                    border-color: #00d4ff;
+                }
+            </style>
+
+            <div class="header-top">
+                <div>
+                    <h1>☁️ AWS Architecture Builder</h1>
+                    <p>Master AWS by building real-world architectures</p>
+                    <div class="subtitle">Select a lab to get started →</div>
+                </div>
+                <a href="/profile" class="profile-link">👤 Profile</a>
             </div>
-            <div class="score-item">
-                <h3 id="total">0</h3>
-                <p>Questions</p>
-            </div>
-            <div class="score-item">
-                <h3><span class="streak" id="streak">0</span></h3>
-                <p>Current Streak 🔥</p>
-            </div>
-        </div>
+        </header>
 
-        <div class="scenario">
-            <div class="scenario-text" id="scenario">Loading...</div>
-            <div class="difficulty">Difficulty: Practitioner Level</div>
-        </div>
-
-        <div class="options">
-            <button class="option-btn" data-option="option1" id="option1">Option 1</button>
-            <button class="option-btn" data-option="option2" id="option2">Option 2</button>
-        </div>
-
-        <div class="explanation" id="explanation"></div>
-
-        <div class="button-group">
-            <button class="next-btn" id="nextBtn">Next Question →</button>
-            <button class="reset-btn" id="resetBtn">Start Over</button>
-        </div>
+        <div class="scenarios-grid" id="scenariosGrid"></div>
     </div>
 
     <script>
-        let score = 0;
-        let total = 0;
-        let streak = 0;
-        let currentQuestion = null;
-        let answered = false;
-
-        const optionButtons = document.querySelectorAll('.option-btn');
-        const nextBtn = document.getElementById('nextBtn');
-        const resetBtn = document.getElementById('resetBtn');
-
-        function loadQuestion() {
-            answered = false;
-            nextBtn.classList.remove('show');
-            document.getElementById('explanation').classList.remove('show');
-            optionButtons.forEach(btn => {
-                btn.classList.remove('selected', 'correct', 'incorrect');
-                btn.style.pointerEvents = 'auto';
-            });
-
-            fetch('/api/question')
-                .then(res => res.json())
-                .then(data => {
-                    currentQuestion = data;
-                    document.getElementById('scenario').textContent = data.scenario;
-                    document.getElementById('option1').textContent = data.option1;
-                    document.getElementById('option2').textContent = data.option2;
-                });
+        async function loadScenarios() {
+            try {
+                const res = await fetch('/api/scenarios');
+                const scenarios = await res.json();
+                renderScenarios(scenarios);
+            } catch (error) {
+                console.error('Error loading scenarios:', error);
+            }
         }
 
-        optionButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                if (answered) return;
-                answered = true;
+        function renderScenarios(scenarios) {
+            const grid = document.getElementById('scenariosGrid');
+            grid.innerHTML = '';
 
-                const selectedOption = btn.dataset.option;
-                btn.classList.add('selected');
+            // Load user progress
+            const userProgress = JSON.parse(localStorage.getItem('userProgress')) || {
+                completedLabs: []
+            };
+            
+            scenarios.forEach((scenario, index) => {
+                const card = document.createElement('div');
+                card.className = 'scenario-card';
+                
+                const isCompleted = userProgress.completedLabs.includes(scenario.id);
+                const completedBadge = isCompleted ? '<div style="position: absolute; bottom: 80px; left: 20px; background: #4caf50; color: white; padding: 8px 15px; border-radius: 20px; font-weight: 600; font-size: 0.85em;">✓ Completed</div>' : '';
+                
+                const difficultyLevels = ['Beginner', 'Intermediate', 'Intermediate', 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Intermediate', 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Beginner', 'Beginner', 'Intermediate', 'Intermediate', 'Advanced', 'Intermediate', 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Advanced', 'Intermediate'];
+                const difficulty = difficultyLevels[index] || 'Intermediate';
 
-                fetch('/api/check', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        question_id: currentQuestion.id,
-                        answer: selectedOption
-                    })
-                })
-                .then(res => res.json())
-                .then(data => {
-                    total++;
-                    const correctBtn = document.getElementById(currentQuestion.correct);
-                    
-                    if (data.correct) {
-                        score++;
-                        streak++;
-                        correctBtn.classList.add('correct');
-                    } else {
-                        streak = 0;
-                        btn.classList.remove('selected');
-                        btn.classList.add('incorrect');
-                        correctBtn.classList.add('correct');
-                    }
+                card.innerHTML = `
+                    ${completedBadge}
+                    <div class="difficulty-badge">${difficulty}</div>
+                    <div class="scenario-number">Lab ${scenario.id}</div>
+                    <h2>${scenario.title}</h2>
+                    <p>${scenario.description}</p>
+                    <button class="cta-button" onclick="startBuilder(${scenario.id})">
+                        ${isCompleted ? '↻ Review Lab' : 'Start Building →'}
+                    </button>
+                `;
 
-                    document.getElementById('score').textContent = score;
-                    document.getElementById('total').textContent = total;
-                    document.getElementById('streak').textContent = streak;
-                    document.getElementById('explanation').textContent = data.explanation;
-                    document.getElementById('explanation').classList.add('show');
-                    nextBtn.classList.add('show');
-                    optionButtons.forEach(b => b.style.pointerEvents = 'none');
-                });
+                grid.appendChild(card);
             });
-        });
+        }
 
-        nextBtn.addEventListener('click', loadQuestion);
-        resetBtn.addEventListener('click', () => {
-            score = 0;
-            total = 0;
-            streak = 0;
-            document.getElementById('score').textContent = '0';
-            document.getElementById('total').textContent = '0';
-            document.getElementById('streak').textContent = '0';
-            loadQuestion();
-        });
+        function startBuilder(scenarioId) {
+            localStorage.setItem('selectedScenario', scenarioId);
+            window.location.href = '/builder';
+        }
 
-        // Load first question
-        loadQuestion();
+        loadScenarios();
     </script>
 </body>
 </html>
